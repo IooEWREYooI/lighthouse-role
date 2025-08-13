@@ -1,0 +1,24 @@
+---
+# tasks file for lighthouse-role
+
+- name: Copy nginx repo
+  template:
+    src: nginx.repo.j2
+    dest: /etc/yum.repos.d/nginx.repo
+
+- name: Install packages
+  become: true
+  ansible.builtin.yum:
+    name:
+      - nginx
+      - git
+    state: present
+    update_cache: true
+  notify: Restart nginx service
+
+- name: Clone lighthouse repo
+  git:
+    repo: 'https://github.com/VKCOM/lighthouse.git'
+    dest: "/usr/share/nginx/html/lighthouse/"
+    force: yes
+  notify: Restart nginx service
